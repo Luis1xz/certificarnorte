@@ -124,12 +124,22 @@ export default function Panel() {
       let selected = client
       if (!selected) {
         selected = await api.findDocument(newClient.document_number)
+        if (selected) {
+          setDuplicate(selected)
+          setStep(1)
+          setNotice("La cédula ya está registrada. Selecciona ese cliente para continuar.")
+          return
+        }
         if (!selected) {
           try { selected = await api.createClient(newClient) }
           catch (error) {
             if ((error as { code?: string }).code !== "23505") throw error
             selected = await api.findDocument(newClient.document_number)
             if (!selected) throw error
+            setDuplicate(selected)
+            setStep(1)
+            setNotice("Otro administrador registró esta cédula. Selecciona el cliente existente.")
+            return
           }
         }
       }
