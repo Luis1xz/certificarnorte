@@ -28,9 +28,9 @@ test("inicia sesión con clave publicable sin enviarla como token de usuario", a
   await api.signIn("ADMIN", "test")
   assert.equal(authHeaders.apikey, "public-test-key")
   assert.equal(authHeaders.Authorization, undefined)
-  assert.equal(authBody.email, "admin@certificarnorte.invalid")
+  assert.equal(authBody.email, "admin@certificarnorte.co")
   assert.equal(JSON.parse(storage.get("cn-session")).access_token, "user-token")
-  assert.equal(api.loginEmail(" INDUMIL "), "indumil@certificarnorte.invalid")
+  assert.equal(api.loginEmail(" INDUMIL "), "indumil@certificarnorte.co")
   assert.throws(() => api.loginEmail("cliente"), /no autorizado/)
 })
 

@@ -5,7 +5,7 @@ Sitio público en `/` y panel institucional en `/panel`. En `certificados.certif
 ## Configuración
 
 1. Crear un proyecto Supabase y ejecutar `supabase/migrations/20261128_certificados.sql` una sola vez en SQL Editor.
-2. En Supabase Auth, desactivar el registro público. Crear las cuentas de Administración, INDUMIL y Sanidad manualmente. Sus correos internos son `admin@certificarnorte.invalid`, `indumil@certificarnorte.invalid` y `sanidad@certificarnorte.invalid`; no reciben mensajes. Marcar cada cuenta como confirmada desde el panel de administración. El formulario usa solamente los nombres de usuario `admin`, `indumil` y `sanidad`.
+2. En Supabase Auth, desactivar el registro público. Crear las cuentas de Administración, INDUMIL y Sanidad manualmente. Sus identificadores internos son `admin@certificarnorte.co`, `indumil@certificarnorte.co` y `sanidad@certificarnorte.co`. Marcar cada cuenta como confirmada desde el panel de administración. El formulario usa solamente los nombres de usuario `admin`, `indumil` y `sanidad`.
 3. Consultar sus UUID con `select id, email from auth.users;` e insertarlos en `public.cn_profiles` con `display_name` y `role` (`admin`, `indumil`, `sanidad`).
 4. Configurar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel. La clave pública se usa con RLS; nunca usar la `service_role` en variables `NEXT_PUBLIC_*`.
 5. Desplegar este repositorio en un proyecto Vercel independiente y asociar `certificados.certificarnorte.co`.

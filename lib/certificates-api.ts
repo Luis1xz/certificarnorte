@@ -53,7 +53,7 @@ async function json<T>(path: string, init: RequestInit = {}): Promise<T> {
 export function loginEmail(username: string) {
   const value = username.trim().toLowerCase()
   if (!["admin", "indumil", "sanidad"].includes(value)) throw new Error("Usuario no autorizado.")
-  return `${value}@certificarnorte.invalid`
+  return `${value}@certificarnorte.co`
 }
 
 export async function signIn(username: string, password: string) {
