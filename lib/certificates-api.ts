@@ -20,6 +20,7 @@ export function normalizeDocument(value: string) { return value.replace(/[\s.\-]
 async function response(path: string, init: RequestInit = {}, authenticated = true): Promise<Response> {
   if (!url || !key) throw new Error("Falta configurar Supabase.")
   let session = savedSession()
+  if (authenticated && !session) throw new Error("Ingresa para continuar.")
   if (authenticated && session?.expires_at && Date.now() / 1000 > session.expires_at - 60) {
     refreshing ??= (async () => {
       const refreshed = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
@@ -36,7 +37,7 @@ async function response(path: string, init: RequestInit = {}, authenticated = tr
   }
   const result = await fetch(`${url}${path}`, {
     ...init,
-    headers: { apikey: key, Authorization: `Bearer ${authenticated ? session?.access_token || key : key}`, ...init.headers },
+    headers: { apikey: key, ...(authenticated ? { Authorization: `Bearer ${session?.access_token}` } : {}), ...init.headers },
   })
   if (!result.ok) {
     const data = await result.json().catch(() => ({}))

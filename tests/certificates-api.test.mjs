@@ -14,6 +14,20 @@ test("consulta una cédula normalizada sin perder ceros iniciales", async () => 
   assert.match(requested, /document_number=eq\.01234567/)
 })
 
+test("inicia sesión con clave publicable sin enviarla como token de usuario", async () => {
+  let authHeaders
+  globalThis.fetch = async (input, init) => {
+    if (String(input).includes("/auth/v1/token")) {
+      authHeaders = init.headers
+      return Response.json({ access_token: "user-token", refresh_token: "refresh", expires_in: 3600, user: { id: "user-id" } })
+    }
+    return Response.json([{ id: "user-id", display_name: "Administración", role: "admin" }])
+  }
+  await api.signIn("admin@example.com", "test")
+  assert.equal(authHeaders.apikey, "public-test-key")
+  assert.equal(authHeaders.Authorization, undefined)
+})
+
 test("retira un PDF huérfano si falla el registro del certificado", async () => {
   const calls = []
   globalThis.fetch = async (input, init) => {
