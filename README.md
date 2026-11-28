@@ -10,6 +10,8 @@ Sitio público en `/` y panel institucional en `/panel`. En `certificados.certif
 4. Configurar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en Vercel. La clave pública se usa con RLS; nunca usar la `service_role` en variables `NEXT_PUBLIC_*`.
 5. Desplegar este repositorio en un proyecto Vercel independiente y asociar `certificados.certificarnorte.co`.
 
+El proyecto ya está desplegado en `https://certificarnorte.vercel.app/panel`. Para activar el subdominio, crear en GoDaddy el registro **CNAME** `certificados` → `c904d3269f845522.vercel-dns-017.com`. La raíz de ese subdominio redirige a `/panel`; `www.certificarnorte.co` conserva su página pública.
+
 Los PDF se guardan en el bucket privado `certificar-norte-certificados`, con límite de 20 MB. Administración puede registrar, editar y archivar; INDUMIL y Sanidad solo pueden consultar y descargar. La cédula es única en la base de datos después de normalizarla, incluso si dos administradores intentan registrarla a la vez.
 
 ## Desarrollo
