@@ -16,16 +16,22 @@ test("consulta una cédula normalizada sin perder ceros iniciales", async () => 
 
 test("inicia sesión con clave publicable sin enviarla como token de usuario", async () => {
   let authHeaders
+  let authBody
   globalThis.fetch = async (input, init) => {
     if (String(input).includes("/auth/v1/token")) {
       authHeaders = init.headers
+      authBody = JSON.parse(init.body)
       return Response.json({ access_token: "user-token", refresh_token: "refresh", expires_in: 3600, user: { id: "user-id" } })
     }
     return Response.json([{ id: "user-id", display_name: "Administración", role: "admin" }])
   }
-  await api.signIn("admin@example.com", "test")
+  await api.signIn("ADMIN", "test")
   assert.equal(authHeaders.apikey, "public-test-key")
   assert.equal(authHeaders.Authorization, undefined)
+  assert.equal(authBody.email, "admin@certificarnorte.invalid")
+  assert.equal(JSON.parse(storage.get("cn-session")).access_token, "user-token")
+  assert.equal(api.loginEmail(" INDUMIL "), "indumil@certificarnorte.invalid")
+  assert.throws(() => api.loginEmail("cliente"), /no autorizado/)
 })
 
 test("retira un PDF huérfano si falla el registro del certificado", async () => {

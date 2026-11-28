@@ -17,7 +17,7 @@ const status = (certificate: api.Certificate) => certificate.archived_at ? "Arch
 export default function Panel() {
   const [profile, setProfile] = useState<api.Profile | null>(null)
   const [people, setPeople] = useState<api.Profile[]>([])
-  const [email, setEmail] = useState("")
+  const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -183,11 +183,11 @@ export default function Panel() {
 
   if (!profile) return <main className="cn-shell cn-login"><form className="cn-card" onSubmit={async event => {
     event.preventDefault(); setBusy(true); setNotice("")
-    try { setProfile(await api.signIn(email, password)) } catch (error) { setNotice(message(error)) } finally { setBusy(false) }
+    try { setProfile(await api.signIn(username, password)) } catch (error) { setNotice(message(error)) } finally { setBusy(false) }
   }}>
     <img src="/images/certificar-20norte-20logo.png" alt="Certificar Norte" className="cn-logo" />
     <p className="cn-eyebrow">Acceso institucional</p><h1>Certificados</h1>
-    <label>Correo institucional<input type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} /></label>
+    <label>Usuario<input type="text" autoComplete="username" required value={username} onChange={event => setUsername(event.target.value)} placeholder="admin, indumil o sanidad" /></label>
     <label>Contraseña<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
     {notice && <p className="cn-notice" role="alert">{notice}</p>}
     <button className="cn-primary" disabled={busy}>Ingresar</button>

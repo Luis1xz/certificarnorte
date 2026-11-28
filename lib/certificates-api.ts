@@ -50,10 +50,16 @@ async function json<T>(path: string, init: RequestInit = {}): Promise<T> {
   return response(path, { ...init, headers: { "Content-Type": "application/json", ...init.headers } }).then(r => r.json())
 }
 
-export async function signIn(email: string, password: string) {
+export function loginEmail(username: string) {
+  const value = username.trim().toLowerCase()
+  if (!["admin", "indumil", "sanidad"].includes(value)) throw new Error("Usuario no autorizado.")
+  return `${value}@certificarnorte.invalid`
+}
+
+export async function signIn(username: string, password: string) {
   if (!url || !key) throw new Error("Falta configurar Supabase.")
   const result = await response("/auth/v1/token?grant_type=password", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }),
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: loginEmail(username), password }),
   }, false)
   const data = await result.json()
   localStorage.setItem(sessionKey, JSON.stringify({ access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Math.floor(Date.now() / 1000) + data.expires_in }))
