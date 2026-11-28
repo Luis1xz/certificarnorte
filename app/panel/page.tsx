@@ -45,7 +45,6 @@ export default function Panel() {
   }, [])
 
   useEffect(() => {
-    if (!api.configured()) { setLoading(false); return }
     api.currentProfile().then(setProfile).catch(error => setNotice(message(error))).finally(() => setLoading(false))
   }, [])
 
@@ -179,11 +178,9 @@ export default function Panel() {
   ), [history, from, to, typeFilter, statusFilter])
 
   if (loading) return <main className="cn-shell"><p>Cargando…</p></main>
-  if (!api.configured()) return <main className="cn-shell"><div className="cn-card"><h1>Panel pendiente de conexión</h1><p>Configura NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en Vercel.</p></div></main>
-
   if (!profile) return <main className="cn-shell cn-login"><form className="cn-card" onSubmit={async event => {
     event.preventDefault(); setBusy(true); setNotice("")
-    try { setProfile(await api.signIn(username, password)) } catch (error) { setNotice(message(error)) } finally { setBusy(false) }
+    try { setProfile(await api.signIn(username, password)); setPassword("") } catch (error) { setNotice(message(error)) } finally { setBusy(false) }
   }}>
     <img src="/images/certificar-20norte-20logo.png" alt="Certificar Norte" className="cn-logo" />
     <p className="cn-eyebrow">Acceso institucional</p><h1>Certificados</h1>
