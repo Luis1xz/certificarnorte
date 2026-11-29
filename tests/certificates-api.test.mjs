@@ -31,7 +31,7 @@ test("retira un PDF huérfano si falla el registro del certificado", async () =>
     return new Response(null, { status: 200 })
   }
   await assert.rejects(api.createCertificate("11111111-1111-4111-8111-111111111111", {
-    certificate_number: "ABC", certificate_type: "Conducción", issued_on: "2026-11-28", expires_on: null, notes: null,
+    certificate_number: "ABC", certificate_type: "Conducción", issued_on: "2026-11-28", aptitude_result: "APTO", carry_type: "porte_civil", notes: null,
   }, new File(["%PDF-1.4"], "test.pdf", { type: "application/pdf" })), /Duplicado/)
   assert.deepEqual(calls.map(call => call[1]), ["POST", "PUT", "POST", "DELETE"])
   assert.equal(calls[1][0], "https://example.supabase.co/signed-upload")
