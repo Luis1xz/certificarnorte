@@ -19,3 +19,37 @@
 .cn-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.cn-stat{margin:0}.cn-stat small{display:block;font-weight:700}.cn-stat strong{display:block;font-size:28px;margin-top:10px;color:#a42029}.cn-chart{display:grid;grid-template-columns:140px 1fr 40px;gap:10px;align-items:center;margin-bottom:20px;font-size:13px}.cn-chart>div{height:12px;background:#f2e7e7;border-radius:20px;overflow:hidden}.cn-chart i{display:block;height:100%;background:#399365;border-radius:20px}.cn-chart i.red{background:#be3d43}.cn-month-chart{display:flex;align-items:end;gap:15px;min-height:150px;margin-bottom:25px}.cn-month-chart>div{flex:1;text-align:center;font-size:11px}.cn-chart-column{height:115px;display:flex;align-items:end;background:#f7f0f0;border-radius:5px}.cn-chart-column i{display:block;width:100%;background:#ad202a;border-radius:5px}.cn-month-chart span{display:block;margin-top:6px}
 .cn-record-filters{grid-template-columns:repeat(5,minmax(0,1fr))}.cn-table-wrap{overflow-x:auto}.cn-table{width:100%;border-collapse:collapse;font-size:12px;min-width:1200px}.cn-table th,.cn-table td{padding:11px 9px;border-bottom:1px solid #eee4e4;text-align:left;vertical-align:top}.cn-table th{color:#674747;background:#faf6f6}.cn-table .cn-inline{gap:5px;flex-wrap:wrap}.cn-table .cn-secondary,.cn-table .cn-quiet{min-height:30px;padding:5px 7px;font-size:11px!important}.cn-pagination{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px;font-size:13px}.cn-account{border-top:1px solid #eee4e4;padding:18px 0}.cn-account p,.cn-audit{font-size:13px;color:#6a5959}.cn-reset{margin-top:15px}.cn-drop{border:2px dashed #d6babb;border-radius:10px;padding:18px;margin-top:15px}.cn-drop p{font-size:13px;color:#675858}.cn-drop a{color:#a42029;text-decoration:underline}.cn-apt{border-color:#399365!important;color:#216f4a!important;background:#e8f5ee!important}.cn-unfit,.cn-badge.no-apto{border-color:#be3d43!important;color:#922d33!important;background:#fdeced!important}.cn-form progress{width:100%;accent-color:#ad202a}
 @media(max-width:900px){.cn-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cn-record-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Institutional workspace */
+.cn-shell{--cn-ink:#2d2427;--cn-red:#aa2430;--cn-line:#e9dfe0;background:radial-gradient(circle at 96% 8%,#f8e7e8 0,transparent 29%),#f7f4f2;color:var(--cn-ink);font-family:Arial,Helvetica,sans-serif}
+.cn-shell:not(.cn-login){display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:auto 1fr}
+.cn-header{grid-column:1/-1;height:84px;border-bottom:1px solid var(--cn-line);box-shadow:0 3px 22px #33171a08}
+.cn-brand img{width:128px}.cn-brand span{font-size:13px;letter-spacing:.01em;color:#57494c}
+.cn-nav{grid-column:1;grid-row:2;align-content:start;display:flex;flex-direction:column;gap:5px;min-height:calc(100vh - 84px);padding:32px 16px;background:#fff;border-right:1px solid var(--cn-line);border-bottom:0}
+.cn-nav::before{content:'ESPACIO DE TRABAJO';display:block;padding:0 13px 12px;color:#9b8589;font-size:10px;font-weight:800;letter-spacing:.13em}
+.cn-nav button{text-align:left;min-height:44px;padding:12px 14px;border-radius:10px;color:#66575b;font-size:13px}
+.cn-nav button.active{background:#f9e8ea;color:#921f29;box-shadow:inset 3px 0 #ad2631}
+.cn-content{grid-column:2;grid-row:2;width:100%;max-width:1440px;padding:46px clamp(24px,4vw,70px) 90px}
+.cn-topline{align-items:center;padding-bottom:25px;border-bottom:1px solid var(--cn-line);margin-bottom:30px}
+.cn-eyebrow{color:#a52b35;letter-spacing:.16em}
+.cn-shell h1{font-size:clamp(30px,3vw,44px);letter-spacing:-.035em}
+.cn-shell h2{letter-spacing:-.02em}
+.cn-card{border-color:var(--cn-line);border-radius:14px;box-shadow:0 12px 36px #401d2209}
+.cn-primary{background:var(--cn-red);border-color:var(--cn-red);box-shadow:0 7px 15px #aa243025;transition:background .2s,transform .2s,box-shadow .2s}
+.cn-primary:hover{background:#861923;transform:translateY(-1px);box-shadow:0 10px 20px #aa243030}
+.cn-secondary,.cn-choice button{transition:border-color .2s,background .2s}
+.cn-shell button:focus-visible,.cn-shell a:focus-visible{outline:3px solid #d16d76;outline-offset:3px}
+.cn-stat{position:relative;overflow:hidden;min-height:130px;border-top:3px solid #ad2631}
+.cn-stat strong{font-size:34px;letter-spacing:-.04em;color:#3d2b30}
+.cn-stat small{color:#79676b}
+.cn-steps span{border:1px solid #e8dadd;background:#fff;color:#826e73}.cn-steps .active{border-color:#e6b7bc;background:#fcebed;color:#93212b}
+.cn-row,.cn-result,.cn-certificate{transition:background .2s}.cn-row:hover,.cn-result:hover{background:#fbf1f2}
+.cn-login{position:relative;min-height:100vh;background:linear-gradient(115deg,#35191f 0%,#5b202a 54%,#a12a37 100%)}
+.cn-login::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 18% 22%,#ffffff19 0 1px,transparent 2px);background-size:26px 26px;opacity:.35;pointer-events:none}
+.cn-login .cn-card{position:relative;width:min(100%,450px);padding:clamp(30px,4vw,46px);box-shadow:0 32px 90px #1d0d1366;border:1px solid #ffffff60}
+.cn-login .cn-logo{width:182px;margin-bottom:28px}.cn-login h1{font-size:clamp(28px,3vw,38px);margin-bottom:32px}
+.cn-login .cn-primary{min-height:48px;margin-top:10px}
+@media(max-width:960px){.cn-shell:not(.cn-login){display:block}.cn-nav{min-height:0;display:flex;flex-direction:row;overflow-x:auto;padding:8px 16px;border-right:0;border-bottom:1px solid var(--cn-line)}.cn-nav::before{display:none}.cn-nav button{white-space:nowrap}.cn-content{padding:30px 20px 70px}}
+@media(max-width:700px){.cn-header{height:auto;min-height:72px}.cn-topline{flex-wrap:wrap}.cn-topline .cn-primary{width:100%}.cn-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cn-stat{min-height:110px;padding:18px}.cn-stat strong{font-size:28px}}
+@media(max-width:420px){.cn-stats,.cn-filters,.cn-record-filters{grid-template-columns:1fr}.cn-login{padding:16px}.cn-login .cn-card{padding:28px}}
+@media(prefers-reduced-motion:reduce){.cn-primary,.cn-secondary,.cn-choice button,.cn-row,.cn-result,.cn-certificate{transition:none}.cn-primary:hover{transform:none}}

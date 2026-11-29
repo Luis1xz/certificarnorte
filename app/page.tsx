@@ -8,10 +8,11 @@ import { Contact } from "@/components/contact"
 import { CTASection } from "@/components/cta-section"
 import { Footer } from "@/components/footer"
 import { WhatsAppButton } from "@/components/whatsapp-button"
+import "./site.css"
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main className="public-home min-h-screen">
       <Hero />
       <Clients />
       <Services />
