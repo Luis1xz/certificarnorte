@@ -105,7 +105,7 @@ begin
   if v_attempt.blocked_until > now() then return; end if;
   select * into v_account from public.cn_staff_accounts a
   where a.username = lower(btrim(p_username)) for update;
-  if found and v_account.is_active and not (v_account.blocked_until > now()) and
+  if found and v_account.is_active and (v_account.blocked_until is null or v_account.blocked_until <= now()) and
      extensions.crypt(p_password, v_account.password_hash) = v_account.password_hash then
     update public.cn_staff_accounts a set failed_attempts = 0, blocked_until = null,
       last_login_at = now() where a.id = v_account.id;
