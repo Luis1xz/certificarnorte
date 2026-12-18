@@ -96,27 +96,8 @@ export async function updateCertificate(id: string, data: Pick<Certificate, "cer
   })
 }
 
-export async function downloadCertificate(path: string, filename: string, open = false) {
-  const preview = open ? window.open("", "_blank") : null
-  try {
-    const downloaded = await response(`/file?path=${encodeURIComponent(path)}&action=${open ? "open" : "download"}`)
-    const objectUrl = URL.createObjectURL(await downloaded.blob())
-    if (open) {
-      if (preview) preview.location.href = objectUrl
-      else window.location.assign(objectUrl)
-    } else {
-      const link = document.createElement("a")
-      link.href = objectUrl
-      link.download = filename
-      document.body.append(link)
-      link.click()
-      link.remove()
-    }
-    setTimeout(() => URL.revokeObjectURL(objectUrl), open ? 600000 : 60000)
-  } catch (error) {
-    preview?.close()
-    throw error
-  }
+export function certificateFileUrl(path: string, action: "open" | "download") {
+  return `${endpoint}/file?${new URLSearchParams({ path, action })}`
 }
 
 function uploadPdf(url: string, file: File, onProgress?: (progress: number) => void) {

@@ -3,6 +3,12 @@ import assert from "node:assert/strict"
 
 const api = await import("../lib/certificates-api.ts")
 
+test("genera enlaces directos del mismo dominio para abrir y descargar en móvil", () => {
+  const path = "clientes/cliente/certificado/archivo.pdf"
+  assert.equal(api.certificateFileUrl(path, "open"), "/api/cn/file?path=clientes%2Fcliente%2Fcertificado%2Farchivo.pdf&action=open")
+  assert.equal(api.certificateFileUrl(path, "download"), "/api/cn/file?path=clientes%2Fcliente%2Fcertificado%2Farchivo.pdf&action=download")
+})
+
 test("consulta una cédula normalizada sin perder ceros iniciales", async () => {
   let requested = ""
   globalThis.fetch = async input => { requested = String(input); return Response.json([]) }

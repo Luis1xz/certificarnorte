@@ -167,19 +167,26 @@ async function handle(request: NextRequest, context: Context) {
       const file = request.nextUrl.searchParams.get("path") || ""
       const action = request.nextUrl.searchParams.get("action") === "download" ? "DOWNLOAD" : "OPEN"
       if (!filePath.test(file)) return reply("PDF inválido.", 400)
-      const record = await upstream(`/rest/v1/cn_certificates?select=id&file_path=eq.${encodeURIComponent(file)}&limit=1`)
+      const record = await upstream(`/rest/v1/cn_certificates?select=id,certificate_number&file_path=eq.${encodeURIComponent(file)}&limit=1`)
       if (!record.ok) return reply("Certificado no encontrado.", 404)
-      const matches = await record.json() as { id: string }[]
+      const matches = await record.json() as { id: string; certificate_number: string }[]
       if (matches.length !== 1) return reply("Certificado no encontrado.", 404)
-      const pdf = await upstream(`/storage/v1/object/authenticated/${bucket}/${file}`)
-      if (!pdf.ok || !pdf.body) return reply("No se pudo abrir el PDF. Comprueba que el archivo exista en Storage.", pdf.status === 404 ? 404 : 502)
+      const filename = matches[0].certificate_number.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 80) || "certificado"
+      const range = request.headers.get("range")
+      if (range && !/^bytes=(\d+-\d*|-\d+)$/.test(range)) return reply("Rango de PDF inválido.", 416)
+      const pdf = await upstream(`/storage/v1/object/authenticated/${bucket}/${file}`, { headers: range ? { Range: range } : {} })
+      if (!pdf.ok || !pdf.body) return reply("No se pudo abrir el PDF. Comprueba que el archivo exista en Storage.", pdf.status === 404 ? 404 : pdf.status === 416 ? 416 : 502)
       const audit = await upstream("/rest/v1/cn_audit_logs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor_id: current.id, entity: "cn_certificates", record_id: matches[0].id, action }) })
       if (!audit.ok) return reply("No se pudo auditar el acceso.", 502)
       return new NextResponse(pdf.body, {
+        status: pdf.status,
         headers: {
           "Content-Type": "application/pdf",
-          "Content-Disposition": `${action === "DOWNLOAD" ? "attachment" : "inline"}; filename="certificado.pdf"`,
+          "Content-Disposition": `${action === "DOWNLOAD" ? "attachment" : "inline"}; filename="${filename}.pdf"`,
           "Cache-Control": "private, no-store",
+          "Accept-Ranges": "bytes",
+          ...(pdf.headers.get("content-range") ? { "Content-Range": pdf.headers.get("content-range")! } : {}),
+          ...(pdf.headers.get("content-length") ? { "Content-Length": pdf.headers.get("content-length")! } : {}),
           "X-Content-Type-Options": "nosniff",
         },
       })
