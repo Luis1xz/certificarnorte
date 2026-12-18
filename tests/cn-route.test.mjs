@@ -85,7 +85,7 @@ test("oculta detalles de un inicio de sesión fallido", async () => {
   assert.deepEqual(await result.json(), { message: "Usuario o contraseña incorrectos." })
 })
 
-test("solo una sesión vigente puede pedir PDF temporal y cada acceso queda auditado", async () => {
+test("solo una sesión vigente puede recibir el PDF privado y cada acceso queda auditado", async () => {
   const path = "clientes/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222/33333333-3333-4333-8333-333333333333.pdf"
   const calls = []
   globalThis.fetch = async (url, init) => {
@@ -93,7 +93,7 @@ test("solo una sesión vigente puede pedir PDF temporal y cada acceso queda audi
     if (String(url).includes("/rpc/cn_login")) return Response.json([user])
     if (String(url).includes("cn_staff_accounts?select=")) return Response.json([user])
     if (String(url).includes("cn_certificates?select=id")) return Response.json([{ id: "22222222-2222-4222-8222-222222222222" }])
-    if (String(url).includes("/object/sign/")) return Response.json({ signedURL: `/storage/v1/object/sign/certificar-norte-certificados/${path}?token=temporary` })
+    if (String(url).includes("/object/authenticated/")) return new Response("%PDF-1.4\ncontenido", { headers: { "Content-Type": "application/pdf" } })
     if (String(url).includes("cn_audit_logs")) return new Response(null, { status: 201 })
     throw new Error(`Solicitud inesperada: ${url}`)
   }
@@ -102,6 +102,9 @@ test("solo una sesión vigente puede pedir PDF temporal y cada acceso queda audi
   const cookie = (await route.POST(request("session", "POST", "", { username: "sanidad", password: "test" }), { params: Promise.resolve({ path: ["session"] }) })).headers.get("set-cookie")?.split(";")[0]
   const result = await route.GET(request(`file?path=${encodeURIComponent(path)}&action=download`, "GET", cookie), { params: Promise.resolve({ path: ["file"] }) })
   assert.equal(result.status, 200)
-  assert.match((await result.json()).url, /token=temporary/)
+  assert.equal(result.headers.get("content-type"), "application/pdf")
+  assert.match(result.headers.get("content-disposition"), /^attachment/)
+  assert.equal(await result.text(), "%PDF-1.4\ncontenido")
+  assert.equal(calls.filter(([url]) => url.includes("/object/authenticated/")).length, 1)
   assert.equal(JSON.parse(calls.at(-1)[1].body).action, "DOWNLOAD")
 })

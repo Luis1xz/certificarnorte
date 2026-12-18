@@ -171,16 +171,18 @@ async function handle(request: NextRequest, context: Context) {
       if (!record.ok) return reply("Certificado no encontrado.", 404)
       const matches = await record.json() as { id: string }[]
       if (matches.length !== 1) return reply("Certificado no encontrado.", 404)
-      const signed = await upstream(`/storage/v1/object/sign/${bucket}/${file}`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 60 }),
-      })
-      if (!signed.ok) return reply("No se pudo abrir el PDF.", 502)
-      const data = await signed.json() as { signedURL?: string; signedUrl?: string }
-      const relative = data.signedURL || data.signedUrl
-      if (!relative) return reply("No se pudo abrir el PDF.", 502)
+      const pdf = await upstream(`/storage/v1/object/authenticated/${bucket}/${file}`)
+      if (!pdf.ok || !pdf.body) return reply("No se pudo abrir el PDF. Comprueba que el archivo exista en Storage.", pdf.status === 404 ? 404 : 502)
       const audit = await upstream("/rest/v1/cn_audit_logs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor_id: current.id, entity: "cn_certificates", record_id: matches[0].id, action }) })
       if (!audit.ok) return reply("No se pudo auditar el acceso.", 502)
-      return NextResponse.json({ url: new URL(relative, settings().url).toString() }, { headers: { "Cache-Control": "no-store" } })
+      return new NextResponse(pdf.body, {
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `${action === "DOWNLOAD" ? "attachment" : "inline"}; filename="certificado.pdf"`,
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      })
     }
 
     if (route === "rest/v1/cn_profiles" && method === "GET") {

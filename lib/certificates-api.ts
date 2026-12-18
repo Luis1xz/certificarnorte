@@ -97,18 +97,26 @@ export async function updateCertificate(id: string, data: Pick<Certificate, "cer
 }
 
 export async function downloadCertificate(path: string, filename: string, open = false) {
-  const { url } = await json<{ url: string }>(`/file?path=${encodeURIComponent(path)}&action=${open ? "open" : "download"}`)
-  const downloaded = await fetch(url)
-  if (!downloaded.ok) throw new Error("No se pudo abrir el PDF.")
-  const objectUrl = URL.createObjectURL(await downloaded.blob())
-  const link = document.createElement("a")
-  link.href = objectUrl
-  link.target = open ? "_blank" : "_self"
-  if (!open) link.download = filename
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(objectUrl), 60000)
+  const preview = open ? window.open("", "_blank") : null
+  try {
+    const downloaded = await response(`/file?path=${encodeURIComponent(path)}&action=${open ? "open" : "download"}`)
+    const objectUrl = URL.createObjectURL(await downloaded.blob())
+    if (open) {
+      if (preview) preview.location.href = objectUrl
+      else window.location.assign(objectUrl)
+    } else {
+      const link = document.createElement("a")
+      link.href = objectUrl
+      link.download = filename
+      document.body.append(link)
+      link.click()
+      link.remove()
+    }
+    setTimeout(() => URL.revokeObjectURL(objectUrl), open ? 600000 : 60000)
+  } catch (error) {
+    preview?.close()
+    throw error
+  }
 }
 
 function uploadPdf(url: string, file: File, onProgress?: (progress: number) => void) {
