@@ -354,7 +354,8 @@ async function handle(request: NextRequest, context: Context) {
 
     return reply("Ruta no disponible.", 404)
   } catch (error) {
-    return reply(error instanceof Error ? error.message : "Error interno.", 503)
+    const message = error instanceof Error ? error.message : "Error interno."
+    return reply(message === "fetch failed" ? "No hay conexión con la base de datos. Avisa al administrador." : message, 503)
   }
 }
 
